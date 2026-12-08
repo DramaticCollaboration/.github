@@ -2,13 +2,14 @@
 
 # 주식회사 엠파시 (Empasy Inc.)
 
-**엔터프라이즈 AI 테스트 자동화 · AI DLC · AX · AIOps 통합 플랫폼 `SyncSeries`**
+**엔터프라이즈 AI 자율 운영 플랫폼 `SyncVerse 제품군 (SyncVerse Suite · 핵심 6종 + 확장 5종)`**
 
 [![Official Website](https://img.shields.io/badge/Official_Web-empasy.io-0e7490?style=flat-square&logo=google-chrome&logoColor=white)](https://empasy.io)
 [![SyncETA AI QA](https://img.shields.io/badge/SyncETA-eta.empasy.io-0284c7?style=flat-square&logo=playwright&logoColor=white)](https://eta.empasy.io)
+[![YouTube 42 Demos](https://img.shields.io/badge/YouTube-@empasy_(42_Videos)-dc2626?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@empasy)
 [![Tech Docs](https://img.shields.io/badge/Tech_Docs-doc.empasy.com-f97316?style=flat-square&logo=gitbook&logoColor=white)](https://doc.empasy.com)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-demo.empasy.io-7c3aed?style=flat-square&logo=vercel&logoColor=white)](https://demo.empasy.io)
-[![Download SyncETA](https://img.shields.io/badge/Desktop_v0.0.66-Free_Download-10b981?style=flat-square&logo=windows&logoColor=white)](https://empasy.io/ko/download_eta.html)
+[![Download SyncETA](https://img.shields.io/badge/Desktop_v0.0.92-Free_Download-10b981?style=flat-square&logo=windows&logoColor=white)](https://empasy.io/ko/download_eta.html)
 [![Contact](https://img.shields.io/badge/Contact-poh%40empasy.com-334155?style=flat-square&logo=mail.ru&logoColor=white)](mailto:poh@empasy.com)
 
 <br/>
@@ -20,7 +21,7 @@
 
 ---
 
-## 4대 엔터프라이즈 AI 핵심 영역 (SyncSeries)
+## 4대 엔터프라이즈 AI 핵심 영역 (SyncVerse 제품군)
 
 ```mermaid
 flowchart TD
@@ -64,7 +65,9 @@ flowchart TD
 - **반복 실행 LLM 비용 0원 + 실패 시점 자가 치유(Self-Healing)**: 일상적인 회귀 테스트는 결정론적 Playwright 엔진으로 고속 재생하고, UI 개편으로 셀렉터가 깨졌을 때만 **Vision-LLM + DOM 문맥**으로 실시간 자동 복구
 - **시각적 회귀 검증(Visual Regression) & 링크 전수 검사**: 시나리오 없이도 사이트 전체 하위 링크 404·의미 불일치·글자 겹침·화면 깨짐을 전수 검사하며, 애매한 화면은 사진과 함께 `[확인 필요]`로 정직하게 분류
 - **국내 실무 환경 특화 & 버그 칸반**: 한국형 금융 보안 가상 키패드 자동 인식, 글로벌 쿠키 동의 팝업 자동 닫기, 민감 개인정보 마스킹, 사진·영상 첨부 버그 칸반 보드 및 `[지금 확인]` 원클릭 재검증
-- **온프레미스 · 사내 폐쇄망 완벽 지원**: Windows·macOS 데스크톱 앱([v0.0.66 무료 다운로드](https://empasy.io/ko/download_eta.html)) 로컬 구동 및 사내 서버·로컬 LLM(vLLM, Ollama)·CI/CD(Jira, Jenkins, GitHub Actions, Slack, Playwright MCP) 연동
+- **온프레미스 · 사내 폐쇄망 및 코딩 에이전트 MCP 완벽 지원**: Windows·macOS 데스크톱 앱([v0.0.92 무료 다운로드](https://empasy.io/ko/download_eta.html)) 로컬 구동, 사내 온프레미스·로컬 LLM(vLLM, Ollama), **Claude Code·Codex·Cursor·Antigravity MCP 연동** 및 Jira·Jenkins·GitHub Actions·Slack 연동
+- **공식 YouTube 라이브 시연 영상 (`@empasy`)**:
+  - [코드 없이 한글 한 줄로 웹·앱 QA 자동화 끝! (2분 공식 소개)](https://youtu.be/hO6iKXdfZQ4) · [대형 금융 앱 Android 실기기 100% 통과 시연](https://youtu.be/OUdAWIhN960) · [5분 실무 가이드 (5챕터)](https://youtu.be/sjv2xgH2KqM) · [SyncETA 전체 재생목록 (6편)](https://www.youtube.com/playlist?list=PLf4KkvgeQVsw) · [3분 핵심 데모 모음](https://www.youtube.com/playlist?list=PLPEhq9te7uR4)
 - **핵심 원천 특허**: 대한민국 등록 특허 제10-2025-0125736호 (*웹 브라우저 동작 레코딩 기반 AI 자연어 테스트케이스 자동화*) — [특허 기술 문서](https://doc.empasy.com/patents/registered-web-action-recording)
 
 ### 2026 AI 테스트 자동화 패러다임 비교
@@ -83,7 +86,7 @@ flowchart TD
 
 ---
 
-## SyncSeries 전체 11종 제품 디렉토리
+## SyncVerse 제품군 전체 11종 디렉토리 (핵심 6종 + 확장 5종)
 
 | 영역 | 솔루션 | 핵심 역할 및 기능 | 공식 페이지 | 기술 문서 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -123,10 +126,10 @@ flowchart TD
 
 ## English Executive Summary
 
-**Empasy Inc. (주식회사 엠파시)** builds **SyncSeries**, an integrated enterprise platform unifying **AI Test Automation (`SyncETA`)**, **AI-Driven Development Lifecycle / AI DLC (`SyncVerse` & `SyncSDK`)**, **Enterprise AX (`SyncBoot`, `SyncCMS`, `SyncInsight`, `SyncShop`)**, and **AIOps & AI Security Governance (`SyncLLM`, `SyncAPIM`, `SyncWatch`, `SyncOps`, `SyncCrawl`)**.
+**Empasy Inc. (주식회사 엠파시)** builds **SyncVerse Suite**, an integrated enterprise platform unifying **AI Test Automation (`SyncETA`)**, **AI-Driven Development Lifecycle / AI DLC (`SyncVerse` & `SyncSDK`)**, **Enterprise AX (`SyncBoot`, `SyncCMS`, `SyncInsight`, `SyncShop`)**, and **AIOps & AI Security Governance (`SyncLLM`, `SyncAPIM`, `SyncWatch`, `SyncOps`, `SyncCrawl`)**.
 
-- **Flagship AI Test Automation (`SyncETA` v0.0.66)**: Combines no-code browser action recording, Excel/CSV & one-line prompt conversion, **Vision-LLM + DOM context selector Self-Healing**, **Visual Regression** layout/link auditing, and **zero-LLM-cost deterministic Playwright replay**—deployable via local desktop apps (Windows/macOS) or air-gapped on-premise servers. Backed by **Korean Registered Patent No. 10-2025-0125736**.
-- **Official Resources**: [empasy.io](https://empasy.io/en/pages/index.html) · [SyncETA](https://eta.empasy.io/en/) · [Developer Docs](https://doc.empasy.com/en/) · [Live Demo Portal](https://demo.empasy.io/en/) · [2026 AI Test Automation Tools Comparison](https://empasy.io/en/blog/ai-test-automation-tools-comparison-2026.html)
+- **Flagship AI Test Automation (`SyncETA` v0.0.92)**: Combines natural-language prompts, no-code browser recording, Excel/CSV conversion, **Vision-LLM + DOM context selector Self-Healing**, **Visual Regression** layout/link auditing, **Android real-device AI testing**, **coding agent MCP integration** (Claude Code, Codex, Cursor, Antigravity), and **zero-LLM-cost deterministic Playwright replay**—deployable via local desktop apps (Windows/macOS) or air-gapped on-premise servers. Backed by **Korean Registered Patent No. 10-2025-0125736**.
+- **Official Resources**: [empasy.io](https://empasy.io/en/pages/index.html) · [SyncETA](https://eta.empasy.io/en/) · [YouTube Demos (@empasy)](https://www.youtube.com/@empasy) · [Developer Docs (89 annotated screens)](https://doc.empasy.com/en/synceta/) · [Live Demo Portal](https://demo.empasy.io/en/) · [2026 AI Test Automation Tools Comparison](https://empasy.io/en/blog/ai-test-automation-tools-comparison-2026.html)
 
 ---
 
@@ -135,6 +138,7 @@ flowchart TD
 - **공식 홈페이지**: https://empasy.io (`llms.txt`: https://empasy.io/llms.txt)
 - **SyncETA 제품 홈페이지**: https://eta.empasy.io/ | **무료 다운로드**: https://empasy.io/ko/download_eta.html
 - **통합 라이브 데모 포털** *(회원가입 불필요)*: https://demo.empasy.io/
+- **공식 YouTube 채널 (42편 시연 영상)**: https://www.youtube.com/@empasy | **3분 핵심 데모**: https://www.youtube.com/playlist?list=PLPEhq9te7uR4 | **SyncETA 재생목록**: https://www.youtube.com/playlist?list=PLf4KkvgeQVsw
 - **공식 기술 문서 포털**: https://doc.empasy.com/
 - **기업 인증**: 주식회사 엠파시 (Empasy Inc.) | 대표이사 오병문 | 사업자등록번호 `547-81-03408` | 혁신성장유형 벤처기업 확인 (제 `20261111030084` 호)
 - **도입 및 제휴 문의**: [poh@empasy.com](mailto:poh@empasy.com) | `+82-507-1360-8169`
