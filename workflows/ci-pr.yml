@@ -48,6 +48,18 @@ jobs:
       - name: Verify hardcoded agent smells
         run: python scripts/verify-hardcoded-smells.py . --fail-on-error
 
+      - name: Verify AI-Native branching discipline
+        run: python scripts/audit-ai-branching.py --fail-on-violation
+
+      - name: Verify i18n locale integrity
+        run: python scripts/verify-i18n-integrity.py --fail-on-error
+
+      - name: Verify Vben Admin UI component standards
+        run: pwsh -NoProfile -File scripts/verify-vben-standards.ps1 -TargetProject all -FailOnIssues
+
+      - name: Verify security secret leak gate
+        run: pwsh -NoProfile -File scripts/verify-security-leaks.ps1 -FailOnError
+
       - name: Verify 6-File DB SSOT schemas and seeds
         run: python scripts/verify-db-seeds.py
 
@@ -148,6 +160,11 @@ jobs:
           - services/awesome-fit/web
           - services/kkumz/admin
           - services/kkumz/web
+          - services/d-xbrl/admin
+          - services/saga-stream/admin
+          - services/saga-stream/app
+          - services/sync-gpu-bridge/admin
+          - services/sync-gpu-bridge/web
           - sites/sync-portal
     steps:
       - name: Checkout repository
