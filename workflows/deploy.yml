@@ -1,0 +1,156 @@
+name: SyncVerse Standard CI/CD Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      targetEnv:
+        description: 'Target deployment environment (DEV, STAGING, PROD)'
+        required: true
+        default: 'STAGING'
+        type: choice
+        options:
+          - DEV
+          - STAGING
+          - PROD
+      serviceCode:
+        description: 'Service or agent identifier (e.g., SYNC_BOOT, SYNC_CMS, LEGACY_ERP)'
+        required: false
+        default: ''
+        type: string
+      commit_hash:
+        description: 'Target Git commit SHA or branch ref to build and deploy'
+        required: false
+        default: ''
+        type: string
+      pipelineId:
+        description: 'SyncVerse deploy pipeline tracking ID'
+        required: false
+        default: ''
+        type: string
+      rollback:
+        description: 'Whether this dispatch executes a rollback to target_revision'
+        required: false
+        default: 'false'
+        type: string
+      target_revision:
+        description: 'Previous stable commit SHA or release tag to roll back to'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_ENV: ${{ inputs.targetEnv || 'STAGING' }}
+      SERVICE_CODE: ${{ inputs.serviceCode }}
+      PIPELINE_ID: ${{ inputs.pipelineId }}
+      IS_ROLLBACK: ${{ inputs.rollback || 'false' }}
+      TARGET_REVISION: ${{ inputs.target_revision }}
+      COMMIT_HASH: ${{ inputs.commit_hash }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout requested revision (rollback or pinned commit)
+        shell: bash
+        run: |
+          if [ "${IS_ROLLBACK}" = "true" ] && [ -n "${TARGET_REVISION}" ]; then
+            echo "Checking out rollback target revision: ${TARGET_REVISION}"
+            git checkout "${TARGET_REVISION}"
+          elif [ -n "${COMMIT_HASH}" ] && git cat-file -e "${COMMIT_HASH}^{commit}" 2>/dev/null; then
+            echo "Checking out requested commit: ${COMMIT_HASH}"
+            git checkout "${COMMIT_HASH}"
+          fi
+          RESOLVED_SHA=$(git rev-parse --short HEAD)
+          echo "RESOLVED_SHA=${RESOLVED_SHA}" >> "$GITHUB_ENV"
+
+      - name: Detect and build application stack
+        shell: bash
+        run: |
+          if [ -f "pom.xml" ]; then
+            echo "Detected Maven project — running compile and unit tests"
+            mvn -B -T 1C test-compile test
+          elif [ -f "gradlew" ]; then
+            echo "Detected Gradle project — running unit tests"
+            chmod +x gradlew
+            ./gradlew test --no-daemon
+          elif [ -f "package.json" ]; then
+            echo "Detected Node.js project — installing and building"
+            if [ -f "pnpm-lock.yaml" ]; then
+              corepack enable
+              pnpm install --frozen-lockfile
+              pnpm build
+            else
+              npm ci
+              npm run build
+            fi
+          elif [ -f "pyproject.toml" ] || [ -f "requirements.txt" ]; then
+            echo "Detected Python project — running pytest"
+            python3 -m pip install -q pytest || true
+            pytest || true
+          else
+            echo "No recognized single-root build manifest; proceeding to deploy hook"
+          fi
+
+      - name: Execute environment deployment hook
+        if: ${{ vars.DEPLOY_COMMAND != '' || secrets.DEPLOY_SSH_HOST != '' }}
+        shell: bash
+        env:
+          DEPLOY_COMMAND: ${{ vars.DEPLOY_COMMAND }}
+          DEPLOY_SSH_HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          DEPLOY_SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_REMOTE_DIR: ${{ vars.DEPLOY_REMOTE_DIR }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DEPLOY_SSH_HOST:-}" ] && [ -n "${DEPLOY_SSH_KEY:-}" ]; then
+            mkdir -p ~/.ssh
+            printf '%s\n' "${DEPLOY_SSH_KEY}" > ~/.ssh/id_deploy
+            chmod 600 ~/.ssh/id_deploy
+            ssh-keyscan -H "${DEPLOY_SSH_HOST}" >> ~/.ssh/known_hosts 2>/dev/null || true
+            REMOTE_CMD="${DEPLOY_COMMAND:-docker compose -f docker-compose-dev.yml up -d --build}"
+            ssh -i ~/.ssh/id_deploy "${DEPLOY_SSH_USER:-root}@${DEPLOY_SSH_HOST}" \
+              "cd ${DEPLOY_REMOTE_DIR:-/opt/app} && git fetch --all --tags && git checkout ${RESOLVED_SHA} && ${REMOTE_CMD}"
+          elif [ -n "${DEPLOY_COMMAND:-}" ]; then
+            eval "${DEPLOY_COMMAND}"
+          fi
+
+      - name: Notify SyncVerse webhook with HMAC-SHA256 signature
+        if: always() && secrets.SYNCVERSE_WEBHOOK_URL != '' && secrets.SYNCVERSE_WEBHOOK_SECRET != ''
+        shell: bash
+        env:
+          SYNCVERSE_WEBHOOK_URL: ${{ secrets.SYNCVERSE_WEBHOOK_URL }}
+          SYNCVERSE_WEBHOOK_SECRET: ${{ secrets.SYNCVERSE_WEBHOOK_SECRET }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          NORMALIZED_STATUS="SUCCESS"
+          if [ "${JOB_STATUS}" != "success" ]; then
+            NORMALIZED_STATUS="FAILED"
+          fi
+          BUILD_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          PAYLOAD=$(NORMALIZED_STATUS="${NORMALIZED_STATUS}" BUILD_URL="${BUILD_URL}" python3 -c '
+          import json, os
+          print(json.dumps({
+            "pipelineId": os.environ.get("PIPELINE_ID", ""),
+            "serviceCode": os.environ.get("SERVICE_CODE", ""),
+            "status": os.environ.get("NORMALIZED_STATUS", "FAILED"),
+            "commitHash": os.environ.get("RESOLVED_SHA", ""),
+            "buildNumber": int(os.environ.get("GITHUB_RUN_NUMBER", "0")),
+            "buildUrl": os.environ.get("BUILD_URL", ""),
+            "errorMessage": "" if os.environ.get("NORMALIZED_STATUS") == "SUCCESS" else f"GitHub Actions job finished with status {os.environ.get(\"JOB_STATUS\")}"
+          }, separators=(",", ":")))
+          ')
+          SIGNATURE=$(printf '%s' "${PAYLOAD}" | openssl dgst -sha256 -hmac "${SYNCVERSE_WEBHOOK_SECRET}" | awk '{print "sha256="$NF}')
+          curl -fsSL -X POST "${SYNCVERSE_WEBHOOK_URL}" \
+            -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: ${SIGNATURE}" \
+            -d "${PAYLOAD}"

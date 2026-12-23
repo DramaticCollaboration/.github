@@ -163,8 +163,8 @@ jobs:
           - services/d-xbrl/admin
           - services/saga-stream/admin
           - services/saga-stream/app
-          - services/sync-gpu-bridge/admin
-          - services/sync-gpu-bridge/web
+          - services/sync-gpu/admin
+          - services/sync-gpu/web
           - sites/sync-portal
     steps:
       - name: Checkout repository
