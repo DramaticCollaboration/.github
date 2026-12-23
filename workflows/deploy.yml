@@ -95,7 +95,13 @@ jobs:
           elif [ -f "pyproject.toml" ] || [ -f "requirements.txt" ]; then
             echo "Detected Python project — running pytest"
             python3 -m pip install -q pytest || true
-            pytest || true
+            set +e
+            pytest
+            PYTEST_RC=$?
+            set -e
+            if [ "${PYTEST_RC}" -ne 0 ] && [ "${PYTEST_RC}" -ne 5 ]; then
+              exit "${PYTEST_RC}"
+            fi
           else
             echo "No recognized single-root build manifest; proceeding to deploy hook"
           fi
